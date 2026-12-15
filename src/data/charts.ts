@@ -1,6 +1,9 @@
 import { ChartNote, DifficultyChartSpec, DifficultyId, NoteType, SongChart, SongDef } from '../types';
 import { GAY_ROCK_ANTHEM_NOTES } from './gayRockChart';
 import { HYPER_BREAK_NOTES } from './hyperBreakChart';
+import { I_AINT_GAY_NOTES } from './iAintGayChart';
+import { IM_GAY_NOTES } from './imGayChart';
+import { SUPER_MEGA_GAY_NOTES } from './superMegaGayChart';
 
 /**
  * ============================================================================
@@ -796,6 +799,141 @@ export const SONGS: Record<string, SongDef> = {
       },
     },
   },
+  super_mega_gay: {
+    id: 'super_mega_gay',
+    title: '超絕Mega Gay',
+    subtitleEn: 'SUPER MEGA GAY',
+    genre: '放克電音',
+    bpm: 106,
+    totalBeats: 304, // 304 beats @ 106 BPM = 172.08s
+    style: 'neon_electro',
+    audioPath: 'assets/audio/song_super_mega_gay.mp3',
+    coverPath: 'assets/backgrounds/bg_arcade.png',
+    previewStartSec: 43.08,
+    previewDurationSec: 13.58,
+    noLoop: true,
+    storyDefaultDifficulty: 'medium',
+    charts: {
+      medium: {
+        difficulty: 'medium',
+        level: 6,
+        label: `${DIFFICULTY_META.medium.nameEn} Lv.6`,
+        zhName: DIFFICULTY_META.medium.nameZh,
+        notes: SUPER_MEGA_GAY_NOTES.medium,
+      },
+      hard: {
+        difficulty: 'hard',
+        level: 8,
+        label: `${DIFFICULTY_META.hard.nameEn} Lv.8`,
+        zhName: DIFFICULTY_META.hard.nameZh,
+        notes: SUPER_MEGA_GAY_NOTES.hard,
+      },
+      master: {
+        difficulty: 'master',
+        level: 10,
+        label: `${DIFFICULTY_META.master.nameEn} Lv.10`,
+        zhName: DIFFICULTY_META.master.nameZh,
+        notes: SUPER_MEGA_GAY_NOTES.master,
+      },
+      extreme: {
+        difficulty: 'extreme',
+        level: 13,
+        label: `${DIFFICULTY_META.extreme.nameEn} Lv.13`,
+        zhName: DIFFICULTY_META.extreme.nameZh,
+        notes: SUPER_MEGA_GAY_NOTES.extreme,
+      },
+    },
+  },
+  i_aint_gay: {
+    id: 'i_aint_gay',
+    title: '我才不是Gay',
+    subtitleEn: "I AIN'T GAY",
+    genre: '重低音陷阱搖滾',
+    bpm: 162,
+    totalBeats: 336, // 336 beats @ 162 BPM = 124.44s
+    style: 'speedcore',
+    audioPath: 'assets/audio/song_i_aint_gay.mp3',
+    coverPath: 'assets/backgrounds/bg_livehouse.png',
+    previewStartSec: 35.65,
+    previewDurationSec: 11.85,
+    noLoop: true,
+    storyDefaultDifficulty: 'medium',
+    charts: {
+      medium: {
+        difficulty: 'medium',
+        level: 7,
+        label: `${DIFFICULTY_META.medium.nameEn} Lv.7`,
+        zhName: DIFFICULTY_META.medium.nameZh,
+        notes: I_AINT_GAY_NOTES.medium,
+      },
+      hard: {
+        difficulty: 'hard',
+        level: 9,
+        label: `${DIFFICULTY_META.hard.nameEn} Lv.9`,
+        zhName: DIFFICULTY_META.hard.nameZh,
+        notes: I_AINT_GAY_NOTES.hard,
+      },
+      master: {
+        difficulty: 'master',
+        level: 11,
+        label: `${DIFFICULTY_META.master.nameEn} Lv.11`,
+        zhName: DIFFICULTY_META.master.nameZh,
+        notes: I_AINT_GAY_NOTES.master,
+      },
+      extreme: {
+        difficulty: 'extreme',
+        level: 13,
+        label: `${DIFFICULTY_META.extreme.nameEn} Lv.13`,
+        zhName: DIFFICULTY_META.extreme.nameZh,
+        notes: I_AINT_GAY_NOTES.extreme,
+      },
+    },
+  },
+  im_gay: {
+    id: 'im_gay',
+    title: '我就是Gay',
+    subtitleEn: "I'M GAY",
+    genre: '極速舞曲搖滾',
+    bpm: 183.54,
+    totalBeats: 388, // 388 beats @ 183.54 BPM = 126.84s
+    style: 'synth_finale',
+    audioPath: 'assets/audio/song_im_gay.mp3',
+    coverPath: 'assets/backgrounds/bg_skytower.png',
+    previewStartSec: 30.11,
+    previewDurationSec: 10.46,
+    noLoop: true,
+    storyDefaultDifficulty: 'medium',
+    charts: {
+      medium: {
+        difficulty: 'medium',
+        level: 7,
+        label: `${DIFFICULTY_META.medium.nameEn} Lv.7`,
+        zhName: DIFFICULTY_META.medium.nameZh,
+        notes: IM_GAY_NOTES.medium,
+      },
+      hard: {
+        difficulty: 'hard',
+        level: 9,
+        label: `${DIFFICULTY_META.hard.nameEn} Lv.9`,
+        zhName: DIFFICULTY_META.hard.nameZh,
+        notes: IM_GAY_NOTES.hard,
+      },
+      master: {
+        difficulty: 'master',
+        level: 11,
+        label: `${DIFFICULTY_META.master.nameEn} Lv.11`,
+        zhName: DIFFICULTY_META.master.nameZh,
+        notes: IM_GAY_NOTES.master,
+      },
+      extreme: {
+        difficulty: 'extreme',
+        level: 14,
+        label: `${DIFFICULTY_META.extreme.nameEn} Lv.14`,
+        zhName: DIFFICULTY_META.extreme.nameZh,
+        notes: IM_GAY_NOTES.extreme,
+      },
+    },
+  },
 };
 
 export const SONG_LIST: SongDef[] = [
@@ -804,6 +942,9 @@ export const SONG_LIST: SongDef[] = [
   SONGS.hyper_break,
   SONGS.sky_overdrive,
   SONGS.rock_gay_anthem,
+  SONGS.super_mega_gay,
+  SONGS.i_aint_gay,
+  SONGS.im_gay,
 ];
 
 export function getSongChart(songId: string, difficulty?: DifficultyId): SongChart {
