@@ -49,6 +49,27 @@ export interface ChartNote {
   type: NoteType;
 }
 
+export type PhraseStyle =
+  | 'intro_breathe'
+  | 'synco_groove'
+  | 'burst_rest'
+  | 'triplet_cascade'
+  | 'jack_punch'
+  | 'hold_poly'
+  | 'gallop_rock'
+  | 'stair_accel'
+  | 'trill_riff'
+  | 'climax_stream'
+  | 'extreme_apex';
+
+export interface PhraseBlock {
+  startBeat: number;
+  endBeat: number;
+  style: PhraseStyle;
+  tier: 1 | 2 | 3 | 4; // 1=Medium, 2=Hard, 3=Master, 4=Extreme
+  seed: number;
+}
+
 export interface DifficultyChartSpec {
   difficulty: DifficultyId;
   level: number; // Standard 6..10, Extreme may exceed 10 (11..15+)
