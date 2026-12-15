@@ -1,0 +1,15 @@
+{
+  "name": "xxl-citia",
+  "version": "1.0.0",
+  "description": "XXL Citia: Neon Beat - A rhythm-based visual novel",
+  "main": "dist/bundle.js",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --outfile=dist/bundle.js --minify --sourcemap --target=es2020",
+    "dev": "esbuild src/main.ts --bundle --outfile=dist/bundle.js --sourcemap --target=es2020 --watch",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.2"
+  }
+}
