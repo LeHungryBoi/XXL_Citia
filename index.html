@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready">
+  <title>XXL Citia：霓虹韻律誌</title>
+  <link rel="stylesheet" href="styles.css">
+<script src="https://www.gstatic.com/pillowfort/storage/v1.js" crossorigin="anonymous"></script></head>
+<body>
+  <div id="app" class="app-root">
+    <!-- 靜態資源預載庫（確保所有場景背景與角色立繪在預覽與離線環境中皆可穩定解析） -->
+    <div id="asset-bank" class="asset-bank" aria-hidden="true">
+      <img data-asset="assets/backgrounds/bg_splash.png" src="assets/backgrounds/bg_splash.png" alt="">
+      <img data-asset="assets/backgrounds/city_map.png" src="assets/backgrounds/city_map.png" alt="">
+      <img data-asset="assets/backgrounds/bg_arcade.png" src="assets/backgrounds/bg_arcade.png" alt="">
+      <img data-asset="assets/backgrounds/bg_shrine.png" src="assets/backgrounds/bg_shrine.png" alt="">
+      <img data-asset="assets/backgrounds/bg_livehouse.png" src="assets/backgrounds/bg_livehouse.png" alt="">
+      <img data-asset="assets/backgrounds/bg_skytower.png" src="assets/backgrounds/bg_skytower.png" alt="">
+      <img data-asset="assets/backgrounds/bg_bear_club.png" src="assets/backgrounds/bg_bear_club.png" alt="">
+      <img data-asset="assets/sprites/char_raiga_sheet_4x1.png" src="assets/sprites/char_raiga_sheet_4x1.png" alt="">
+      <img data-asset="assets/sprites/char_raiga_shrine.png" src="assets/sprites/char_raiga_shrine.png" alt="">
+      <img data-asset="assets/sprites/char_raiga_cyber.png" src="assets/sprites/char_raiga_cyber.png" alt="">
+      <img data-asset="assets/sprites/char_tetsuo_sheet_4x1.png" src="assets/sprites/char_tetsuo_sheet_4x1.png" alt="">
+      <img data-asset="assets/sprites/char_tetsuo_fest.png" src="assets/sprites/char_tetsuo_fest.png" alt="">
+      <img data-asset="assets/sprites/char_tetsuo_neon.png" src="assets/sprites/char_tetsuo_neon.png" alt="">
+      <img data-asset="assets/sprites/char_goro_sheet_4x1.png" src="assets/sprites/char_goro_sheet_4x1.png" alt="">
+      <img data-asset="assets/sprites/char_goro_street.png" src="assets/sprites/char_goro_street.png" alt="">
+      <img data-asset="assets/sprites/char_goro_gold.png" src="assets/sprites/char_goro_gold.png" alt="">
+      <img data-asset="assets/sprites/char_kurokiba_sheet_4x1.png" src="assets/sprites/char_kurokiba_sheet_4x1.png" alt="">
+      <img data-asset="assets/sprites/char_kurokiba_yukata.png" src="assets/sprites/char_kurokiba_yukata.png" alt="">
+      <img data-asset="assets/sprites/char_kurokiba_cyber.png" src="assets/sprites/char_kurokiba_cyber.png" alt="">
+      <audio data-asset="assets/audio/bgm_city.mp3" src="assets/audio/bgm_city.mp3" preload="metadata"></audio>
+      <audio data-asset="assets/audio/song_neon_pulse.mp3" src="assets/audio/song_neon_pulse.mp3" preload="metadata"></audio>
+      <audio data-asset="assets/audio/song_crimson_shamisen.mp3" src="assets/audio/song_crimson_shamisen.mp3" preload="metadata"></audio>
+      <audio data-asset="assets/audio/song_hyper_break.mp3" src="assets/audio/song_hyper_break.mp3" preload="metadata"></audio>
+      <audio data-asset="assets/audio/song_sky_overdrive.mp3" src="assets/audio/song_sky_overdrive.mp3" preload="metadata"></audio>
+      <audio data-asset="assets/audio/song_rock_gay_anthem.mp3" src="assets/audio/song_rock_gay_anthem.mp3" preload="metadata"></audio>
+    </div>
+
+    <!-- 背景層（標題 / 地圖 / 劇情共用動態背景） -->
+    <div id="bg-layer" class="bg-layer">
+      <img id="bg-image" class="bg-image" src="assets/backgrounds/bg_splash.png" alt="XXL Citia 城市景觀">
+      <div class="bg-vignette"></div>
+      <div class="bg-scanlines"></div>
+    </div>
+
+    <!-- 標題畫面 -->
+    <section id="screen-title" class="screen screen-title active" aria-label="遊戲標題畫面">
+      <div class="title-hero">
+        <div class="title-badge">XXL Citia × 霓虹鐵漢節奏視覺小說</div>
+        <h1 class="title-main">XXL Citia</h1>
+        <div class="title-sub">熾熱韻律誌 · NEON BEAT</div>
+        <p class="title-tagline">穿梭於 XXL Citia 的霓虹商店街與緋紅神社之間，在汗水、重拍與眼神交鋒裡，和這座不夜城最 Hot 的男人們奏響心動頻率。</p>
+        <div class="title-actions">
+          <button id="btn-start-game" class="btn-primary btn-lg" type="button" aria-label="Start 開始冒險">開始冒險</button>
+          <button id="btn-continue-game" class="btn-secondary btn-lg hidden" type="button">繼續進度</button>
+          <button id="btn-title-freeplay" class="btn-freeplay btn-lg" type="button">自由選曲 · Free Mode</button>
+          <button id="btn-title-dev" class="btn-dev btn-lg" type="button">🛠 DEV 預覽</button>
+        </div>
+        <div class="title-controls-hint" id="title-controls-hint">鍵盤 D / F / J / K 與方向鍵，或直接觸控點擊與滑動操作</div>
+      </div>
+      <div class="title-character-preview" aria-hidden="true">
+        <canvas id="title-cast-canvas" class="portrait-canvas title-cast-canvas" width="660" height="520"></canvas>
+      </div>
+    </section>
+
+    <!-- 城市地圖中樞 -->
+    <section id="screen-map" class="screen screen-map" aria-label="XXL Citia 城市地圖">
+      <header class="top-hud">
+        <div class="hud-left">
+          <div class="hud-city-tag">
+            <span class="hud-dot"></span>
+            <span>XXL Citia 城市地圖</span>
+          </div>
+          <div class="player-title-badge tier-cyan" id="hud-player-title" title="目前配戴稱號">《XXL Citia 新銳》</div>
+          <div class="hud-chapter" id="hud-chapter-label">主線進度：序章</div>
+        </div>
+        <div class="hud-right">
+          <div class="resource-pill resource-pill-token" title="霓虹代幣（節奏戰鬥獲得，用於解鎖服裝與稱號）">
+            <span class="res-icon res-token">⬡</span>
+            <span class="res-label">霓虹代幣</span>
+            <span class="res-value" id="hud-tokens">0</span>
+          </div>
+          <div class="resource-pill" title="都市幣">
+            <span class="res-icon res-coin">◈</span>
+            <span class="res-label">都市幣</span>
+            <span class="res-value" id="hud-coins">0</span>
+          </div>
+          <div class="resource-pill" title="音律結晶">
+            <span class="res-icon res-crystal">✦</span>
+            <span class="res-label">音律結晶</span>
+            <span class="res-value" id="hud-crystals">0</span>
+          </div>
+          <button id="btn-map-freeplay" class="btn-hud btn-hud-accent" type="button">♪ 自由選曲</button>
+          <button id="btn-open-wardrobe" class="btn-hud btn-hud-shop" type="button">★ 造型商店</button>
+          <button id="btn-map-dev" class="btn-hud btn-hud-dev" type="button">🛠 DEV 預覽</button>
+          <button id="btn-toggle-audio" class="btn-hud btn-icon" type="button" aria-label="切換音效">🔊</button>
+        </div>
+      </header>
+
+      <div id="map-board" class="map-board">
+        <!-- 地圖節點由 AppController 動態渲染於四個區域座標上 -->
+      </div>
+
+      <!-- 底部地點詳情與任務選擇面板 -->
+      <aside id="district-drawer" class="district-drawer hidden" aria-label="區域任務清單">
+        <div class="drawer-header">
+          <div>
+            <div class="drawer-subtitle" id="drawer-district-sub">區域資訊</div>
+            <h2 class="drawer-title" id="drawer-district-name">霓虹商店街</h2>
+          </div>
+          <button id="btn-close-drawer" class="btn-close" type="button" aria-label="關閉面板">✕</button>
+        </div>
+        <p class="drawer-desc" id="drawer-district-desc"></p>
+        <div id="drawer-quest-list" class="quest-list"></div>
+      </aside>
+    </section>
+
+    <!-- 自由模式選曲畫面（Free Mode） -->
+    <section id="screen-freeplay" class="screen screen-freeplay" aria-label="自由選曲 Free Mode">
+      <header class="top-hud fp-header">
+        <div class="hud-left">
+          <div class="hud-city-tag">
+            <span class="hud-dot"></span>
+            <span>FREE MODE · 自由選曲</span>
+          </div>
+          <div class="player-title-badge tier-cyan" id="fp-player-title" title="目前配戴稱號">《XXL Citia 新銳》</div>
+          <div class="hud-chapter">純粹節奏挑戰・完成譜面賺取霓虹代幣</div>
+        </div>
+        <div class="hud-right">
+          <div class="resource-pill resource-pill-token" title="霓虹代幣">
+            <span class="res-icon res-token">⬡</span>
+            <span class="res-label">霓虹代幣</span>
+            <span class="res-value" id="fp-tokens">0</span>
+          </div>
+          <button id="btn-fp-wardrobe" class="btn-hud btn-hud-shop" type="button">★ 造型商店</button>
+          <button id="btn-fp-to-map" class="btn-hud" type="button">城市地圖</button>
+          <button id="btn-fp-back" class="btn-hud" type="button">返回標題</button>
+          <button id="btn-fp-toggle-audio" class="btn-hud btn-icon" type="button" aria-label="切換音效">🔊</button>
+        </div>
+      </header>
+
+      <div class="fp-body">
+        <div class="fp-song-list-col">
+          <div class="fp-col-heading">曲目清單 · TRACK LIST</div>
+          <div id="fp-song-list" class="fp-song-list"></div>
+          <div class="fp-scale-note">
+            <div class="fp-scale-title">★ 難度基準表（1–10+）</div>
+            <div class="fp-scale-desc">
+              <span class="scale-skip">Lv.1–4 入門參考（太簡單了，不收錄！）</span>
+              <span>實戰譜面自 <strong>Medium Lv.6</strong> 起跳，<strong>Extreme</strong> 可突破 Lv.10 上限（Lv.11–15+）。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fp-detail-col">
+          <div id="fp-banner" class="fp-banner">
+            <img id="fp-banner-img" class="fp-banner-img" src="assets/backgrounds/bg_arcade.png" alt="">
+            <div class="fp-banner-overlay"></div>
+            <div id="fp-preview-pill" class="fp-preview-pill" aria-live="polite">
+              <span class="fp-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="fp-preview-label">試聽中 · PREVIEW</span>
+            </div>
+            <div class="fp-banner-content">
+              <div class="fp-banner-top">
+                <div>
+                  <div class="fp-song-en" id="fp-song-en">NEON PULSE</div>
+                  <h2 class="fp-song-title" id="fp-song-title">霓虹脈動</h2>
+                  <div class="fp-song-meta" id="fp-song-meta">電音霓虹 · 128 BPM · 0:30</div>
+                </div>
+                <div class="fp-record-pill">
+                  <div class="fp-record-rank" id="fp-best-rank">--</div>
+                  <div class="fp-record-stats">
+                    <span>最高分 <strong id="fp-best-score">0</strong></span>
+                    <span>最大連擊 <strong id="fp-best-combo">0</strong></span>
+                    <span>準確率 <strong id="fp-best-acc">--%</strong></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fp-diff-section">
+            <div class="fp-col-heading">選擇難度譜面 · SELECT DIFFICULTY</div>
+            <div id="fp-diff-grid" class="fp-diff-grid"></div>
+          </div>
+
+          <div class="fp-controls-bar">
+            <div class="fp-setting-box">
+              <span class="fp-setting-label">下落速度 Hi-Speed</span>
+              <div class="stepper">
+                <button id="btn-fp-speed-down" class="btn-hud btn-sm" type="button">－</button>
+                <span id="fp-speed-val">1.75x</span>
+                <button id="btn-fp-speed-up" class="btn-hud btn-sm" type="button">＋</button>
+              </div>
+            </div>
+            <div class="fp-setting-box">
+              <span class="fp-setting-label">判定偏移 Offset</span>
+              <div class="stepper">
+                <button id="btn-fp-offset-down" class="btn-hud btn-sm" type="button">－</button>
+                <span id="fp-offset-val">0 ms</span>
+                <button id="btn-fp-offset-up" class="btn-hud btn-sm" type="button">＋</button>
+              </div>
+            </div>
+            <div class="fp-setting-box fp-setting-slider">
+              <label class="fp-setting-label" for="fp-sfx-vol">打擊音效音量</label>
+              <div class="sfx-slider-wrap">
+                <input id="fp-sfx-vol" class="sfx-range" type="range" min="0" max="100" step="1" value="35" aria-label="打擊音效音量">
+                <span id="fp-sfx-vol-val" class="sfx-val">35%</span>
+              </div>
+            </div>
+            <div class="fp-setting-box">
+              <span class="fp-setting-label">自動演奏 Autoplay</span>
+              <button id="btn-fp-autoplay" class="btn-hud btn-sm btn-autoplay-toggle" type="button" aria-pressed="false">OFF</button>
+            </div>
+            <button id="btn-fp-play" class="btn-primary btn-lg fp-play-btn" type="button">開始演奏 · PLAY</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 視覺小說劇情對話畫面 -->
+    <section id="screen-vn" class="screen screen-vn" aria-label="劇情對話">
+      <div class="vn-top-bar">
+        <div class="vn-location-pill" id="vn-location-name">霓虹商店街</div>
+        <div class="vn-top-actions">
+          <button id="btn-vn-history" class="btn-hud btn-sm" type="button">對話紀錄</button>
+          <button id="btn-vn-skip" class="btn-hud btn-sm" type="button">快轉至對決</button>
+          <button id="btn-vn-back" class="btn-hud btn-sm" type="button">返回地圖</button>
+        </div>
+      </div>
+
+      <!-- 漫畫分鏡特寫橫幅（關鍵劇情演出） -->
+      <div id="vn-comic-banner" class="vn-comic-banner hidden">
+        <div class="comic-slash-bg"></div>
+        <div class="comic-cutin-frame">
+          <canvas id="vn-comic-cutin" class="comic-cutin-canvas" width="128" height="128"></canvas>
+        </div>
+        <div class="comic-text" id="vn-comic-text">音律共鳴啟動！</div>
+      </div>
+
+      <!-- 角色立繪舞台 -->
+      <div class="vn-stage">
+        <div id="vn-char-left" class="vn-char-slot left hidden">
+          <canvas class="portrait-canvas" width="420" height="460"></canvas>
+        </div>
+        <div id="vn-char-right" class="vn-char-slot right hidden">
+          <canvas class="portrait-canvas" width="420" height="460"></canvas>
+        </div>
+      </div>
+
+      <!-- 分支選項區 -->
+      <div id="vn-choices" class="vn-choices hidden"></div>
+
+      <!-- 底部對話框 -->
+      <div id="vn-dialogue-box" class="vn-dialogue-box" role="button" tabindex="0">
+        <div class="vn-speaker-row">
+          <span id="vn-speaker-name" class="vn-speaker-name">雷牙</span>
+          <span id="vn-affinity-toast" class="vn-affinity-toast hidden"></span>
+        </div>
+        <p id="vn-dialogue-text" class="vn-dialogue-text"></p>
+        <div class="vn-continue-hint" id="vn-continue-hint">點擊畫面任意處或按空白鍵繼續 ▼　｜　上滑 / H 鍵查看紀錄</div>
+      </div>
+
+      <!-- 對話紀錄（Backlog）彈窗 -->
+      <div id="vn-history-modal" class="overlay-modal hidden" aria-label="對話紀錄">
+        <div class="modal-card vn-history-card">
+          <div class="drawer-header">
+            <div>
+              <div class="drawer-subtitle">DIALOGUE LOG · 劇情回顧</div>
+              <h2 class="modal-title">對話紀錄</h2>
+            </div>
+            <button id="btn-close-vn-history" class="btn-close" type="button" aria-label="關閉對話紀錄">✕</button>
+          </div>
+          <div id="vn-history-list" class="vn-history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 雙視窗同步四軌節奏戰鬥畫面 -->
+    <section id="screen-rhythm" class="screen screen-rhythm" aria-label="雙視窗節奏戰鬥">
+      <div class="rhythm-hud">
+        <div class="rhythm-hud-left">
+          <div class="rhythm-title-row">
+            <div class="rhythm-song-title" id="rhythm-song-title">霓虹脈動</div>
+            <span id="rhythm-autoplay-badge" class="autoplay-badge hidden">AUTOPLAY · 自動演奏</span>
+          </div>
+          <div class="rhythm-song-meta" id="rhythm-song-meta">電音霓虹 · 128 BPM</div>
+        </div>
+        <div class="rhythm-hud-center">
+          <div class="hp-bar-wrap">
+            <span class="hp-label">生命</span>
+            <div class="hp-bar-track"><div id="rhythm-hp-fill" class="hp-bar-fill"></div></div>
+            <span id="rhythm-hp-text" class="hp-num">100</span>
+          </div>
+          <div class="fever-bar-wrap">
+            <span class="fever-label">狂熱</span>
+            <div class="fever-bar-track"><div id="rhythm-fever-fill" class="fever-bar-fill"></div></div>
+          </div>
+        </div>
+        <div class="rhythm-hud-right">
+          <div class="score-block">
+            <span class="score-label">分數</span>
+            <span id="rhythm-score" class="score-num">000000</span>
+          </div>
+          <button id="btn-rhythm-speed" class="btn-hud btn-sm" type="button">速度 1.75x</button>
+          <button id="btn-rhythm-pause" class="btn-hud btn-sm" type="button">暫停</button>
+        </div>
+      </div>
+
+      <div class="rhythm-stage-wrap">
+        <canvas id="rhythm-canvas" class="rhythm-canvas"></canvas>
+      </div>
+
+      <!-- 暫停覆蓋層 -->
+      <div id="rhythm-pause-modal" class="overlay-modal hidden">
+        <div class="modal-card compact">
+          <h2 class="modal-title">戰鬥暫停</h2>
+          <p class="modal-desc" id="rhythm-pause-info">雙視窗同步判定中，可調整下落速度、打擊音效音量或重新開始。</p>
+          <div class="modal-setting-row">
+            <span>下落速度 Hi-Speed</span>
+            <div class="stepper">
+              <button id="btn-speed-down" class="btn-hud btn-sm" type="button">－</button>
+              <span id="pause-speed-val">1.75x</span>
+              <button id="btn-speed-up" class="btn-hud btn-sm" type="button">＋</button>
+            </div>
+          </div>
+          <div class="modal-setting-row">
+            <span>判定偏移 Offset</span>
+            <div class="stepper">
+              <button id="btn-offset-down" class="btn-hud btn-sm" type="button">－</button>
+              <span id="pause-offset-val">0 ms</span>
+              <button id="btn-offset-up" class="btn-hud btn-sm" type="button">＋</button>
+            </div>
+          </div>
+          <div class="modal-setting-row">
+            <label for="pause-sfx-vol">打擊音效音量</label>
+            <div class="sfx-slider-wrap">
+              <input id="pause-sfx-vol" class="sfx-range" type="range" min="0" max="100" step="1" value="35" aria-label="打擊音效音量">
+              <span id="pause-sfx-vol-val" class="sfx-val">35%</span>
+            </div>
+          </div>
+          <div class="modal-setting-row">
+            <span>自動演奏 Autoplay</span>
+            <button id="btn-pause-autoplay" class="btn-hud btn-sm btn-autoplay-toggle" type="button" aria-pressed="false">OFF</button>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-rhythm-resume" class="btn-primary" type="button">繼續演奏</button>
+            <button id="btn-rhythm-retry" class="btn-secondary" type="button">重新挑戰</button>
+            <button id="btn-rhythm-quit" class="btn-danger" type="button">撤退返回地圖</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 自由任務 / 隨機事件 非音遊小遊戲畫面 -->
+    <section id="screen-minigame" class="screen screen-minigame" aria-label="自由任務小遊戲">
+      <div class="mg-hud">
+        <div>
+          <div class="mg-title" id="mg-title">瞬閃格擋試煉</div>
+          <div class="mg-subtitle" id="mg-subtitle">在金色光環收縮至核心的瞬間點擊格擋！</div>
+        </div>
+        <div class="mg-stats">
+          <div class="mg-stat-pill">進度 <span id="mg-progress">0/8</span></div>
+          <div class="mg-stat-pill">剩餘時間 <span id="mg-timer">20.0秒</span></div>
+          <button id="btn-mg-quit" class="btn-hud btn-sm" type="button">放棄返回</button>
+        </div>
+      </div>
+      <div id="mg-container" class="mg-container">
+        <canvas id="mg-canvas" class="mg-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 結算畫面（音遊與小遊戲共用） -->
+    <section id="screen-results" class="screen screen-results" aria-label="任務結算">
+      <div class="results-card">
+        <div class="results-header">
+          <div>
+            <div class="results-badge" id="res-badge">戰鬥勝利</div>
+            <h2 class="results-title" id="res-title">霓虹脈動</h2>
+          </div>
+          <div class="results-rank" id="res-rank">S</div>
+        </div>
+        <div class="results-grid" id="res-stats-grid"></div>
+        <div class="results-rewards" id="res-rewards"></div>
+        <div class="results-actions">
+          <button id="btn-res-retry" class="btn-secondary" type="button">再次挑戰</button>
+          <button id="btn-res-map" class="btn-primary" type="button">返回城市地圖</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 角色造型與稱號商店彈窗 -->
+    <div id="modal-wardrobe" class="overlay-modal hidden" aria-label="造型與稱號商店">
+      <div class="modal-card wardrobe-card">
+        <div class="drawer-header">
+          <div>
+            <div class="drawer-subtitle">XXL CITIA WARDROBE &amp; TITLES · 霓虹代幣兌換所</div>
+            <h2 class="modal-title">造型與稱號商店</h2>
+          </div>
+          <button id="btn-close-wardrobe" class="btn-close" type="button" aria-label="關閉">✕</button>
+        </div>
+
+        <div class="wardrobe-topbar">
+          <div class="wardrobe-tabs" role="tablist" aria-label="商店分類">
+            <button id="wb-tab-costumes" class="wb-tab-btn active" type="button" role="tab" aria-selected="true" data-tab="costumes">角色服裝</button>
+            <button id="wb-tab-titles" class="wb-tab-btn" type="button" role="tab" aria-selected="false" data-tab="titles">玩家稱號</button>
+            <button id="wb-tab-upgrades" class="wb-tab-btn" type="button" role="tab" aria-selected="false" data-tab="upgrades">能力養成</button>
+          </div>
+          <div class="wardrobe-balances">
+            <span class="wb-bal-pill wb-bal-token" title="節奏戰鬥獲得">⬡ 霓虹代幣 <strong id="wb-tokens">0</strong></span>
+            <span class="wb-bal-pill">◈ 都市幣 <strong id="wb-coins">0</strong></span>
+            <span class="wb-bal-pill">✦ 音律結晶 <strong id="wb-crystals">0</strong></span>
+          </div>
+        </div>
+
+        <div id="wb-toast" class="wb-toast hidden" aria-live="polite"></div>
+
+        <div class="wardrobe-body">
+          <div class="wardrobe-preview-col">
+            <div class="wb-preview-header">
+              <div class="wb-preview-char-name" id="wb-preview-char-name">雷牙</div>
+              <div class="wb-preview-char-role" id="wb-preview-char-role">主角・音律調律者</div>
+            </div>
+            <div class="wb-portrait-frame">
+              <canvas id="wardrobe-portrait" class="portrait-canvas wardrobe-portrait" width="240" height="260"></canvas>
+            </div>
+            <div class="wb-preview-outfit-name" id="wb-preview-outfit-name">霓虹束帶戰裝</div>
+            <div class="wb-preview-title-wrap">
+              <span class="wb-preview-title-label">目前配戴稱號</span>
+              <div class="player-title-badge tier-cyan" id="wb-equipped-title">《XXL Citia 新銳》</div>
+            </div>
+            <div class="wb-token-hint">完成節奏戰鬥（非自動演奏）即可獲得 ⬡ 霓虹代幣！</div>
+          </div>
+
+          <div class="wardrobe-tabs-col">
+            <div id="wb-panel-costumes" class="wb-panel">
+              <div id="wb-char-selector" class="wb-char-selector" role="group" aria-label="選擇角色"></div>
+              <div id="wardrobe-outfits" class="outfit-list"></div>
+            </div>
+
+            <div id="wb-panel-titles" class="wb-panel hidden">
+              <div class="wb-panel-intro">配戴稱號將即時顯示於城市地圖與自由選曲介面！</div>
+              <div id="wardrobe-titles" class="title-list"></div>
+            </div>
+
+            <div id="wb-panel-upgrades" class="wb-panel hidden">
+              <div class="wb-panel-intro">消耗 ✦ 音律結晶永久強化節奏戰鬥與任務收益。</div>
+              <div id="wardrobe-upgrades" class="upgrade-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 隨機事件快速彈窗 -->
+    <div id="modal-event" class="overlay-modal hidden" aria-label="隨機事件">
+      <div class="modal-card event-card">
+        <div class="event-badge">⚡ 都市隨機事件</div>
+        <h2 class="modal-title" id="event-title">突發事件</h2>
+        <p class="modal-desc" id="event-desc"></p>
+        <div id="event-choices" class="event-choices"></div>
+      </div>
+    </div>
+    <!-- 開發者素材與劇情預覽器（Developer Previewer） -->
+    <div id="modal-dev-preview" class="overlay-modal hidden" aria-label="開發者素材與劇情預覽器">
+      <div class="modal-card dev-card">
+        <div class="drawer-header">
+          <div>
+            <div class="drawer-subtitle">DEVELOPER PREVIEW · HD 像素美術與劇情事件快速預覽器</div>
+            <h2 class="modal-title">🛠 開發者預覽入口</h2>
+          </div>
+          <button id="btn-close-dev-preview" class="btn-close" type="button" aria-label="關閉開發者預覽">✕</button>
+        </div>
+
+        <div class="dev-tabs" role="tablist" aria-label="預覽分類">
+          <button id="dev-tab-chars" class="wb-tab-btn active" type="button" role="tab" aria-selected="true" data-dev-tab="chars">角色與服裝</button>
+          <button id="dev-tab-bgs" class="wb-tab-btn" type="button" role="tab" aria-selected="false" data-dev-tab="bgs">背景與視覺</button>
+          <button id="dev-tab-events" class="wb-tab-btn" type="button" role="tab" aria-selected="false" data-dev-tab="events">劇情、事件與戰鬥</button>
+        </div>
+
+        <!-- Tab 1: 角色與服裝 -->
+        <div id="dev-panel-chars" class="dev-panel">
+          <div class="dev-char-layout">
+            <div class="dev-char-stage">
+              <div class="dev-stage-header">
+                <span id="dev-char-title" class="dev-stage-title">雷牙 · 霓虹束帶戰裝</span>
+                <span id="dev-char-meta" class="dev-stage-meta">HD Pixel Art · 表情 0</span>
+              </div>
+              <div class="dev-portrait-box">
+                <canvas id="dev-portrait-canvas" class="portrait-canvas dev-portrait-canvas" width="320" height="320"></canvas>
+              </div>
+              <div id="dev-expr-row" class="dev-expr-row" role="group" aria-label="表情預覽"></div>
+              <div id="dev-sheet-strip" class="dev-sheet-strip">
+                <canvas id="dev-expr-0" class="portrait-canvas dev-mini-canvas" width="96" height="96"></canvas>
+                <canvas id="dev-expr-1" class="portrait-canvas dev-mini-canvas" width="96" height="96"></canvas>
+                <canvas id="dev-expr-2" class="portrait-canvas dev-mini-canvas" width="96" height="96"></canvas>
+                <canvas id="dev-expr-3" class="portrait-canvas dev-mini-canvas" width="96" height="96"></canvas>
+              </div>
+            </div>
+            <div class="dev-char-controls">
+              <div class="dev-section-label">選擇角色</div>
+              <div id="dev-char-selector" class="wb-char-selector"></div>
+              <div class="dev-section-label">造型與解鎖服裝（全部可直接預覽）</div>
+              <div id="dev-outfit-list" class="dev-outfit-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 背景與視覺 -->
+        <div id="dev-panel-bgs" class="dev-panel hidden">
+          <div class="dev-bg-hero">
+            <img id="dev-bg-preview-img" class="dev-bg-preview-img" src="assets/backgrounds/bg_splash.png" alt="背景預覽">
+            <div class="dev-bg-caption">
+              <div>
+                <div id="dev-bg-title" class="dev-bg-title">XXL Citia 城市全景</div>
+                <div id="dev-bg-sub" class="dev-bg-sub">assets/backgrounds/bg_splash.png</div>
+              </div>
+              <button id="btn-dev-apply-bg" class="btn-hud btn-sm" type="button">套用至主畫面背景</button>
+            </div>
+          </div>
+          <div id="dev-bg-grid" class="dev-bg-grid"></div>
+        </div>
+
+        <!-- Tab 3: 劇情、事件與戰鬥 -->
+        <div id="dev-panel-events" class="dev-panel hidden">
+          <div id="dev-events-container" class="dev-events-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="dist/bundle.js"></script>
+</body>
+</html>
