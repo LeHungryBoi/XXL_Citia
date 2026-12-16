@@ -6,11 +6,11 @@ XXL Citia 是一款結合節奏遊戲與視覺小說的瀏覽器遊戲。支援�
 
 ## 本機執行
 
-需要安裝 Node.js。
+需要安裝 [Bun](https://bun.sh/)。
 
 ```bash
-npm ci
-npm run dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
 接著開啟終端機顯示的本機網址（預設為 http://localhost:3000）。
@@ -19,7 +19,7 @@ npm run dev
 
 ```bash
 npm ci
-npm run build
+bun run build
 ```
 
 建置結果會輸出至 `dist/bundle.js`。
