@@ -18,7 +18,7 @@ bun run dev
 ## 建置
 
 ```bash
-npm ci
+bun install --frozen-lockfile
 bun run build
 ```
 
