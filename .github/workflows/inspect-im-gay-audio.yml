@@ -1,0 +1,22 @@
+name: Temporary I Am Gay Audio Inspection
+
+on:
+  push:
+    paths:
+      - '.github/workflows/inspect-im-gay-audio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: im-gay-audio-only
+          path: assets/audio/song_im_gay.mp3
+          if-no-files-found: error
+          retention-days: 1
