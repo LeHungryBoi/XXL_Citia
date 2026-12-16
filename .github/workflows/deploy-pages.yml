@@ -34,7 +34,7 @@ jobs:
       - name: Build game
         run: |
           mkdir -p dist
-          npm run build
+          bun run build
 
       - name: Assemble static site
         run: |
