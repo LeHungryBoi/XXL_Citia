@@ -40,6 +40,8 @@ export type NoteType = 'tap' | 'hold' | 'flick_left' | 'flick_right' | 'flick_up
 export type JudgmentType = 'perfect' | 'great' | 'good' | 'miss';
 
 export type DifficultyId = 'medium' | 'hard' | 'master' | 'extreme';
+export type LevelDifficultyId = 'lv6' | 'lv7' | 'lv8' | 'lv9' | 'lv10' | 'lv11' | 'lv12' | 'lv13' | 'lv14' | 'lv15';
+export type ChartDifficultyId = DifficultyId | LevelDifficultyId;
 
 export interface ChartNote {
   id: number;
@@ -71,7 +73,7 @@ export interface PhraseBlock {
 }
 
 export interface DifficultyChartSpec {
-  difficulty: DifficultyId;
+  difficulty: ChartDifficultyId;
   level: number; // Standard 6..10, Extreme may exceed 10 (11..15+)
   label: string; // e.g., "Medium Lv.6"
   zhName: string; // e.g., "中等"
@@ -93,6 +95,7 @@ export interface SongDef {
   noLoop?: boolean;
   storyDefaultDifficulty: DifficultyId;
   charts: Record<DifficultyId, DifficultyChartSpec>;
+  additionalCharts?: Record<LevelDifficultyId, DifficultyChartSpec>;
 }
 
 export interface SongChart {
@@ -100,7 +103,7 @@ export interface SongChart {
   title: string;
   genre: string;
   bpm: number;
-  difficulty: DifficultyId;
+  difficulty: ChartDifficultyId;
   difficultyLevel: number;
   difficultyLabel: string;
   totalBeats: number;
@@ -258,7 +261,7 @@ export interface SaveData {
 export interface RhythmResult {
   songId: string;
   songTitle: string;
-  difficulty: DifficultyId;
+  difficulty: ChartDifficultyId;
   difficultyLevel: number;
   difficultyLabel: string;
   cleared: boolean;
@@ -297,7 +300,7 @@ export interface GameHandle {
     unlockedCostumes: Record<PlayableCharId, CostumeId[]>;
     mainStageCleared: number;
     activeSongId?: string;
-    activeDifficulty?: DifficultyId;
+    activeDifficulty?: ChartDifficultyId;
     activeDifficultyLevel?: number;
     autoplay?: boolean;
     sfxVolume?: number;
@@ -314,7 +317,7 @@ export interface GameHandle {
   sim(seconds: number): void;
   pause(): void;
   resume(): void;
-  debugStartRhythm?: (songId?: string, difficulty?: DifficultyId, autoplay?: boolean) => void;
+  debugStartRhythm?: (songId?: string, difficulty?: ChartDifficultyId, autoplay?: boolean) => void;
   debugStartMiniGame?: (type?: MiniGameType) => void;
   debugStartStory?: (questId?: string) => void;
   debugOpenFreePlay?: () => void;
@@ -323,7 +326,7 @@ export interface GameHandle {
   debugGrantTokens?: (amount: number) => void;
   debugSimulateRhythmFinish?: (
     songId?: string,
-    difficulty?: DifficultyId,
+    difficulty?: ChartDifficultyId,
     score?: number,
     rank?: 'S' | 'A' | 'B' | 'C' | 'D',
     cleared?: boolean,

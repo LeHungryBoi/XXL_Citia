@@ -4,6 +4,7 @@ import {
   DIFFICULTY_ORDER,
   getChartRecordKey,
   getSongChart,
+  IM_GAY_LEVEL_ORDER,
   SONG_LIST,
   SONGS,
 } from '../data/charts';
@@ -24,6 +25,8 @@ import { DEFAULT_SAVE, loadSaveData, persistSaveData, registerAutoSave } from '.
 import { RhythmEngine } from '../rhythm/RhythmEngine';
 import {
   CharacterId,
+  ChartDifficultyId,
+  LevelDifficultyId,
   CostumeDef,
   CostumeId,
   DifficultyId,
@@ -51,6 +54,21 @@ const RANK_PRIORITY: Record<RhythmResult['rank'], number> = {
   S: 4,
 };
 
+function getDifficultyTone(difficulty: ChartDifficultyId, level: number): DifficultyId {
+  if (
+    difficulty === 'medium' ||
+    difficulty === 'hard' ||
+    difficulty === 'master' ||
+    difficulty === 'extreme'
+  ) {
+    return difficulty;
+  }
+  if (level <= 7) return 'medium';
+  if (level <= 10) return 'hard';
+  if (level <= 12) return 'master';
+  return 'extreme';
+}
+
 export class AppController {
   private audio = new AudioEngine();
   private save: SaveData = structuredClone(DEFAULT_SAVE);
@@ -69,12 +87,12 @@ export class AppController {
 
   // Free Mode & difficulty selection context
   private selectedFreeSongId = 'neon_pulse';
-  private selectedFreeDifficulty: DifficultyId = 'medium';
+  private selectedFreeDifficulty: ChartDifficultyId = 'medium';
   private freePlayReturnTarget: 'title' | 'map' = 'title';
   private rhythmReturnMode: 'map' | 'freeplay' = 'map';
   private storyQuestDifficulty: Record<string, DifficultyId> = {};
   private activeSongId: string | undefined;
-  private activeDifficulty: DifficultyId | undefined;
+  private activeDifficulty: ChartDifficultyId | undefined;
   private activeDifficultyLevel: number | undefined;
 
   // Wardrobe / Costume & Title Shop state
@@ -850,7 +868,13 @@ export class AppController {
 
   private renderFreePlayScreen(): void {
     const song = SONGS[this.selectedFreeSongId] ?? SONG_LIST[0];
-    const diffSpec = song.charts[this.selectedFreeDifficulty] ?? song.charts.medium;
+    const hasSelectedChart =
+      song.additionalCharts?.[this.selectedFreeDifficulty as LevelDifficultyId] !== undefined ||
+      song.charts[this.selectedFreeDifficulty as DifficultyId] !== undefined;
+    if (!hasSelectedChart) {
+      this.selectedFreeDifficulty = song.additionalCharts ? 'lv6' : song.storyDefaultDifficulty;
+    }
+    const diffSpec = getSongChart(song.id, this.selectedFreeDifficulty);
     const record = this.save.chartRecords[getChartRecordKey(song.id, diffSpec.difficulty)];
 
     this.updateTokenBalances();
@@ -867,12 +891,14 @@ export class AppController {
         btn.className = `fp-song-card ${s.id === song.id ? 'selected' : ''}`;
         btn.dataset.songId = s.id;
 
-        const pillsHtml = DIFFICULTY_ORDER.map((d) => {
-          const sp = s.charts[d];
-          const rec = this.save.chartRecords[getChartRecordKey(s.id, d)];
-          const meta = DIFFICULTY_META[d];
-          return `<span class="fp-mini-pill diff-${d}">${meta.shortTag} ${sp.level}${rec?.cleared ? `·${rec.rank}` : ''}</span>`;
-        }).join('');
+        const pillsHtml = s.additionalCharts
+          ? `<span class="fp-mini-pill diff-extreme">Lv.6–15 · 10 charts</span>`
+          : DIFFICULTY_ORDER.map((d) => {
+              const sp = s.charts[d];
+              const rec = this.save.chartRecords[getChartRecordKey(s.id, d)];
+              const meta = DIFFICULTY_META[d];
+              return `<span class="fp-mini-pill diff-${d}">${meta.shortTag} ${sp.level}${rec?.cleared ? `·${rec.rank}` : ''}</span>`;
+            }).join('');
 
         btn.innerHTML = `
           <div class="fp-song-card-head">
@@ -880,12 +906,13 @@ export class AppController {
             <span class="fp-song-card-bpm">${s.bpm} BPM</span>
           </div>
           <div class="fp-song-card-sub">${s.subtitleEn} · ${s.genre}</div>
-          <div class="fp-mini-diffs">${pillsHtml}</div>
+          <div class="fp-mini-diffs ${s.additionalCharts ? 'fp-mini-diffs-custom' : ''}">${pillsHtml}</div>
         `;
         btn.addEventListener('click', () => {
           this.audio.unlock();
           this.audio.playSfx('uiClick');
           this.selectedFreeSongId = s.id;
+          this.selectedFreeDifficulty = s.additionalCharts ? 'lv6' : s.storyDefaultDifficulty;
           this.renderFreePlayScreen();
           this.startFreePlayPreview();
         });
@@ -918,24 +945,30 @@ export class AppController {
     if (bestComboEl) bestComboEl.textContent = record ? String(record.maxCombo) : '0';
     if (bestAccEl) bestAccEl.textContent = record && record.accuracy > 0 ? `${record.accuracy}%` : '--%';
 
-    // 3. 4-Difficulty Selector Cards
+    // 3. Available chart difficulties (10 levels for this song only)
     const diffGrid = document.getElementById('fp-diff-grid');
     if (diffGrid) {
       diffGrid.innerHTML = '';
-      DIFFICULTY_ORDER.forEach((d) => {
-        const sp = song.charts[d];
-        const meta = DIFFICULTY_META[d];
+      const availableDifficulties: ChartDifficultyId[] = song.additionalCharts
+        ? IM_GAY_LEVEL_ORDER
+        : DIFFICULTY_ORDER;
+      availableDifficulties.forEach((d) => {
+        const sp = song.additionalCharts?.[d as LevelDifficultyId] ?? song.charts[d as DifficultyId];
+        const tone = getDifficultyTone(d, sp.level);
+        const meta = DIFFICULTY_META[tone];
         const rec = this.save.chartRecords[getChartRecordKey(song.id, d)];
         const card = document.createElement('button');
         card.type = 'button';
         card.dataset.difficulty = d;
-        card.className = `fp-diff-card diff-${d} ${d === this.selectedFreeDifficulty ? 'selected' : ''}`;
+        card.className = `fp-diff-card diff-${tone} ${d === this.selectedFreeDifficulty ? 'selected' : ''}`;
         const over10Tag = sp.level > 10 ? '<span class="fp-diff-over10">OVER 10</span>' : '';
+        const levelName = d.startsWith('lv') ? `LEVEL ${sp.level}` : meta.nameEn;
+        const levelNameZh = d.startsWith('lv') ? '等級譜面' : meta.nameZh;
         card.innerHTML = `
           <div class="fp-diff-top">
             <div>
-              <div class="fp-diff-name">${meta.nameEn}</div>
-              <div class="fp-diff-zh">${meta.nameZh}</div>
+              <div class="fp-diff-name">${levelName}</div>
+              <div class="fp-diff-zh">${levelNameZh}</div>
             </div>
             ${over10Tag}
           </div>
@@ -958,7 +991,7 @@ export class AppController {
 
     const playBtn = document.getElementById('btn-fp-play');
     if (playBtn) {
-      playBtn.textContent = `開始演奏 · ${diffSpec.label}`;
+      playBtn.textContent = `開始演奏 · ${diffSpec.difficultyLabel}`;
     }
   }
 
@@ -1440,7 +1473,7 @@ export class AppController {
   // ===== 雙視窗同步四軌節奏戰鬥 =====
   public launchRhythmCombat(
     songId: string,
-    difficulty?: DifficultyId,
+    difficulty?: ChartDifficultyId,
     quest?: QuestDef,
     returnMode: 'map' | 'freeplay' = 'map',
     autoplayOverride?: boolean
@@ -1511,8 +1544,8 @@ export class AppController {
       rewardsText = '自動演奏模式（不計入最高分、排行榜紀錄與霓虹代幣）';
     } else {
       const mult = 1 + this.save.upgrades.network * 0.12;
-      const baseCoins = quest?.rewardCoins ?? (res.difficulty === 'extreme' ? 110 : res.difficulty === 'master' ? 95 : 75);
-      const baseCrystals = quest?.rewardCrystals ?? (res.difficulty === 'extreme' ? 35 : res.difficulty === 'master' ? 28 : 20);
+      const baseCoins = quest?.rewardCoins ?? (res.difficultyLevel >= 14 ? 110 : res.difficultyLevel >= 11 ? 95 : 75);
+      const baseCrystals = quest?.rewardCrystals ?? (res.difficultyLevel >= 14 ? 35 : res.difficultyLevel >= 11 ? 28 : 20);
       let earnedCoins = res.cleared ? Math.round(baseCoins * mult) : 20;
       let earnedCrystals = res.cleared ? Math.round(baseCrystals * mult) : 5;
       const earnedTokens = this.calculateRhythmTokens(res);
@@ -1563,8 +1596,9 @@ export class AppController {
     }
 
     document.getElementById('res-badge')!.textContent = badgeText;
+    const resultTone = getDifficultyTone(res.difficulty, res.difficultyLevel);
     document.getElementById('res-title')!.innerHTML =
-      `${res.songTitle} <span class="res-diff-pill diff-${res.difficulty}">${res.difficultyLabel}</span>`;
+      `${res.songTitle} <span class="res-diff-pill diff-${resultTone}">${res.difficultyLabel}</span>`;
     document.getElementById('res-rank')!.textContent = res.rank;
 
     document.getElementById('res-stats-grid')!.innerHTML = `
@@ -2301,7 +2335,7 @@ export class AppController {
       },
       pause: () => this.toggleRhythmPause(true),
       resume: () => this.toggleRhythmPause(false),
-      debugStartRhythm: (songId = 'neon_pulse', difficulty?: DifficultyId, autoplay?: boolean) => {
+      debugStartRhythm: (songId = 'neon_pulse', difficulty?: ChartDifficultyId, autoplay?: boolean) => {
         this.audio.unlock();
         this.launchRhythmCombat(songId, difficulty, undefined, 'freeplay', autoplay);
       },
@@ -2343,7 +2377,7 @@ export class AppController {
       },
       debugSimulateRhythmFinish: (
         songId = 'neon_pulse',
-        difficulty: DifficultyId = 'hard',
+        difficulty: ChartDifficultyId = 'hard',
         score = 128000,
         rank: 'S' | 'A' | 'B' | 'C' | 'D' = 'S',
         cleared = true,

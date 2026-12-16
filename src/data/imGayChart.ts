@@ -1,4 +1,4 @@
-import { ChartNote, DifficultyId, NoteType } from '../types';
+import { ChartNote, DifficultyId, LevelDifficultyId, NoteType } from '../types';
 
 /**
  * STRICT MUSICAL-EVENT-LOCKED CHART: 《我就是Gay》(I'M GAY)
@@ -405,4 +405,134 @@ export const IM_GAY_NOTES: Record<DifficultyId, ChartNote[]> = {
   hard: unpackNotes(RAW_CHARTS.hard),
   master: unpackNotes(RAW_CHARTS.master),
   extreme: unpackNotes(RAW_CHARTS.extreme),
+};
+
+
+/**
+ * Ten selectable levels for this song. Existing authored charts remain the
+ * anchor patterns; intermediate charts borrow complete 16-beat phrases from
+ * adjacent anchors so no new off-beat timestamps are synthesized.
+ */
+export const IM_GAY_LEVEL_ORDER: LevelDifficultyId[] = [
+  'lv6', 'lv7', 'lv8', 'lv9', 'lv10', 'lv11', 'lv12', 'lv13', 'lv14', 'lv15',
+];
+
+function stableChartHash(value: number): number {
+  let hash = value | 0;
+  hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+  hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+  return (hash ^ (hash >>> 16)) >>> 0;
+}
+
+function reindexNotes(notes: ChartNote[]): ChartNote[] {
+  return [...notes]
+    .sort((a, b) => a.beat - b.beat || a.lane - b.lane)
+    .map((note, index) => ({ ...note, id: index + 1 }));
+}
+
+function mixPhraseCharts(
+  lower: ChartNote[],
+  upper: ChartNote[],
+  upperPhraseRatio: number,
+  seed: number
+): ChartNote[] {
+  const phraseBeats = 16;
+  const phraseCount = Math.ceil(388 / phraseBeats);
+  const rankedPhrases = Array.from({ length: phraseCount }, (_, index) => index).sort(
+    (a, b) =>
+      stableChartHash(a * 7919 + seed) - stableChartHash(b * 7919 + seed)
+  );
+  const upperPhraseCount = Math.round(phraseCount * upperPhraseRatio);
+  const upperPhrases = new Set(rankedPhrases.slice(0, upperPhraseCount));
+  const notes: ChartNote[] = [];
+
+  for (let phrase = 0; phrase < phraseCount; phrase += 1) {
+    const source = upperPhrases.has(phrase) ? upper : lower;
+    notes.push(...source.filter((note) => Math.floor(note.beat / phraseBeats) === phrase));
+  }
+
+  return reindexNotes(notes);
+}
+
+function simplifyMediumChart(notes: ChartNote[]): ChartNote[] {
+  const notesPerBeat = new Map<string, number>();
+  notes.forEach((note) => {
+    const key = note.beat.toFixed(3);
+    notesPerBeat.set(key, (notesPerBeat.get(key) ?? 0) + 1);
+  });
+
+  return reindexNotes(
+    notes.filter((note) => {
+      if (note.type !== 'tap') return true;
+      if ((notesPerBeat.get(note.beat.toFixed(3)) ?? 0) > 1) return true;
+      return stableChartHash(Math.round(note.beat * 1000) + note.lane * 31) % 10 !== 0;
+    })
+  );
+}
+
+function buildLv15Chart(): ChartNote[] {
+  const notes = IM_GAY_NOTES.extreme.map((note) => ({ ...note }));
+  const occupied = new Set(notes.map((note) => `${note.lane}:${note.beat.toFixed(3)}`));
+  const notesByBeat = new Map<string, ChartNote[]>();
+
+  [IM_GAY_NOTES.medium, IM_GAY_NOTES.hard, IM_GAY_NOTES.master].flat().forEach((note) => {
+    const key = note.beat.toFixed(3);
+    const atBeat = notesByBeat.get(key) ?? [];
+    atBeat.push(note);
+    notesByBeat.set(key, atBeat);
+  });
+
+  const baseBeats = [...new Set(notes.map((note) => note.beat.toFixed(3)))].sort(
+    (a, b) => Number(a) - Number(b)
+  );
+
+  for (const beatKey of baseBeats) {
+    const beat = Number(beatKey);
+    const candidates = (notesByBeat.get(beatKey) ?? [])
+      .filter(
+        (candidate) =>
+          candidate.type !== 'hold' &&
+          !occupied.has(`${candidate.lane}:${beatKey}`) &&
+          !notes.some(
+            (existing) =>
+              existing.lane === candidate.lane &&
+              existing.type === 'hold' &&
+              existing.endBeat !== undefined &&
+              existing.beat < beat &&
+              existing.endBeat > beat
+          )
+      )
+      .sort(
+        (a, b) =>
+          stableChartHash(Math.round(a.beat * 1000) + a.lane * 31) -
+          stableChartHash(Math.round(b.beat * 1000) + b.lane * 31)
+      );
+
+    const extra = candidates.find(
+      (candidate) =>
+        stableChartHash(Math.round(candidate.beat * 1000) * 17 + candidate.lane * 43) % 11 === 0
+    );
+
+    // Added chord notes reuse same-beat lane events already present in another
+    // authored chart; they do not invent new timestamps.
+    if (extra) {
+      notes.push({ ...extra });
+      occupied.add(`${extra.lane}:${beatKey}`);
+    }
+  }
+
+  return reindexNotes(notes);
+}
+
+export const IM_GAY_LEVEL_NOTES: Record<LevelDifficultyId, ChartNote[]> = {
+  lv6: simplifyMediumChart(IM_GAY_NOTES.medium),
+  lv7: reindexNotes(IM_GAY_NOTES.medium),
+  lv8: mixPhraseCharts(IM_GAY_NOTES.medium, IM_GAY_NOTES.hard, 0.5, 8008),
+  lv9: reindexNotes(IM_GAY_NOTES.hard),
+  lv10: mixPhraseCharts(IM_GAY_NOTES.hard, IM_GAY_NOTES.master, 0.5, 1010),
+  lv11: reindexNotes(IM_GAY_NOTES.master),
+  lv12: mixPhraseCharts(IM_GAY_NOTES.master, IM_GAY_NOTES.extreme, 1 / 3, 1213),
+  lv13: mixPhraseCharts(IM_GAY_NOTES.master, IM_GAY_NOTES.extreme, 2 / 3, 1213),
+  lv14: reindexNotes(IM_GAY_NOTES.extreme),
+  lv15: buildLv15Chart(),
 };

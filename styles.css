@@ -1403,6 +1403,7 @@ button:active {
 .fp-mini-pill.diff-hard { border-color: rgba(255, 209, 92, 0.6); color: #ffe08a; }
 .fp-mini-pill.diff-master { border-color: rgba(255, 62, 157, 0.65); color: #ff8cc3; }
 .fp-mini-pill.diff-extreme { border-color: rgba(255, 87, 51, 0.8); color: #ff9a7a; }
+.fp-mini-diffs.fp-mini-diffs-custom { grid-template-columns: 1fr; }
 
 .fp-scale-note {
   background: rgba(12, 18, 38, 0.9);

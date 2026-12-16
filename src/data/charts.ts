@@ -1,8 +1,8 @@
-import { DifficultyId, SongChart, SongDef } from '../types';
+import { ChartDifficultyId, DifficultyChartSpec, DifficultyId, LevelDifficultyId, SongChart, SongDef } from '../types';
 import { GAY_ROCK_ANTHEM_NOTES } from './gayRockChart';
 import { HYPER_BREAK_NOTES } from './hyperBreakChart';
 import { I_AINT_GAY_NOTES } from './iAintGayChart';
-import { IM_GAY_NOTES } from './imGayChart';
+import { IM_GAY_LEVEL_NOTES, IM_GAY_LEVEL_ORDER, IM_GAY_NOTES } from './imGayChart';
 import { SUPER_MEGA_GAY_NOTES } from './superMegaGayChart';
 import { NEON_PULSE_CHARTS } from './neonPulseChart';
 import { CRIMSON_SHAMISEN_CHARTS } from './crimsonShamisenChart';
@@ -21,6 +21,7 @@ import { DIFFICULTY_META } from './chartBuilder';
  */
 
 export { DIFFICULTY_ORDER, DIFFICULTY_META } from './chartBuilder';
+export { IM_GAY_LEVEL_ORDER } from './imGayChart';
 
 export const SONGS: Record<string, SongDef> = {
   neon_pulse: {
@@ -292,6 +293,21 @@ export const SONGS: Record<string, SongDef> = {
         notes: IM_GAY_NOTES.extreme,
       },
     },
+    additionalCharts: Object.fromEntries(
+      IM_GAY_LEVEL_ORDER.map((difficulty) => {
+        const level = Number(difficulty.slice(2));
+        return [
+          difficulty,
+          {
+            difficulty,
+            level,
+            label: `Lv.${level}`,
+            zhName: `第 ${level} 級`,
+            notes: IM_GAY_LEVEL_NOTES[difficulty],
+          },
+        ];
+      })
+    ) as Record<LevelDifficultyId, DifficultyChartSpec>,
   },
 };
 
@@ -306,10 +322,17 @@ export const SONG_LIST: SongDef[] = [
   SONGS.im_gay,
 ];
 
-export function getSongChart(songId: string, difficulty?: DifficultyId): SongChart {
+export function getSongChart(songId: string, difficulty?: ChartDifficultyId): SongChart {
   const song = SONGS[songId] ?? SONGS.neon_pulse;
-  const diff: DifficultyId = difficulty && song.charts[difficulty] ? difficulty : song.storyDefaultDifficulty;
-  const spec = song.charts[diff];
+  const requestedSpec = difficulty?.startsWith('lv')
+    ? song.additionalCharts?.[difficulty as LevelDifficultyId]
+    : difficulty
+      ? song.charts[difficulty as DifficultyId]
+      : undefined;
+  const spec = requestedSpec ?? song.charts[song.storyDefaultDifficulty];
+  const difficultyLabel = spec.difficulty.startsWith('lv')
+    ? spec.label
+    : `${spec.zhName} ${spec.label}`;
   return {
     id: song.id,
     title: song.title,
@@ -317,7 +340,7 @@ export function getSongChart(songId: string, difficulty?: DifficultyId): SongCha
     bpm: song.bpm,
     difficulty: spec.difficulty,
     difficultyLevel: spec.level,
-    difficultyLabel: `${spec.zhName} ${spec.label}`,
+    difficultyLabel,
     totalBeats: song.totalBeats,
     style: song.style,
     audioPath: song.audioPath,
@@ -326,6 +349,6 @@ export function getSongChart(songId: string, difficulty?: DifficultyId): SongCha
   };
 }
 
-export function getChartRecordKey(songId: string, difficulty: DifficultyId): string {
+export function getChartRecordKey(songId: string, difficulty: ChartDifficultyId): string {
   return `${songId}:${difficulty}`;
 }
